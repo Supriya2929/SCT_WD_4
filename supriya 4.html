@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>To Do - Ocean Breeze Theme</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0; padding: 0;
+    }
+    body {
+      background: linear-gradient(135deg, #2b5876, #4e4376);
+      font-family: 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: start;
+      padding: 40px;
+      color: #e0f7fa;
+    }
+    .container {
+      background: rgba(30, 30, 30, 0.75);
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 30px;
+      width: 420px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+      color: #e0f7fa;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-weight: bold;
+      font-size: 24px;
+      color: #a3f7f0;
+      text-shadow: 1px 1px 3px #000000aa;
+    }
+    .input-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    input[type="text"],
+    input[type="datetime-local"] {
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 16px;
+      background: #07414d;
+      color: #a3f7f0;
+    }
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.7);
+    }
+    button.add-btn {
+      background-image: linear-gradient(315deg, #1cd8d2 0%, #93edc7 74%);
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      color: #004d40;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    button.add-btn:hover {
+      background-image: linear-gradient(315deg, #93edc7 0%, #1cd8d2 74%);
+      transform: scale(1.05);
+    }
+    ul {
+      list-style-type: none;
+      padding: 0;
+    }
+    li {
+      background-color: rgba(45, 45, 45, 0.85);
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      color: #a3f7f0;
+      transition: background 0.3s;
+    }
+    li.completed {
+      background-color: rgba(35, 100, 90, 0.7);
+      color: #a3f7f0;
+    }
+    .task-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .task-text {
+      margin-left: 10px;
+      flex: 1;
+      font-weight: 500;
+    }
+    .task-text.completed {
+      text-decoration: line-through;
+      color: #71d1ca;
+    }
+    .task-time {
+      font-size: 12px;
+      margin-top: 5px;
+      color: #7de5de;
+    }
+    .actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 10px;
+    }
+    .actions button {
+      background: none;
+      border: 1px solid #1cd8d2;
+      color: #1cd8d2;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.3s, color 0.3s;
+    }
+    .actions button:hover {
+      background: rgba(28, 216, 210, 0.3);
+      color: #093f40;
+    }
+    .counter {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 14px;
+      color: #a3f7f0;
+    }
+    input[type="checkbox"] {
+      transform: scale(1.2);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌊 Ocean Breeze To-Do List</h1>
+    <div class="input-section">
+      <input type="text" id="taskInput" placeholder="Enter a task..." />
+      <input type="datetime-local" id="taskTime" />
+      <button class="add-btn" onclick="addTask()">Add Task</button>
+    </div>
+    <ul id="taskList"></ul>
+    <div class="counter" id="counter">Completed: 0 | Uncompleted: 0</div>
+  </div>
+
+  <script>
+    const taskInput = document.getElementById("taskInput");
+    const taskTime = document.getElementById("taskTime");
+    const taskList = document.getElementById("taskList");
+    const counter = document.getElementById("counter");
+
+    document.addEventListener("DOMContentLoaded", renderTasks);
+
+    function getTasks() {
+      return JSON.parse(localStorage.getItem("ocean_breeze_tasks")) || [];
+    }
+
+    function saveTasks(tasks) {
+      localStorage.setItem("ocean_breeze_tasks", JSON.stringify(tasks));
+    }
+
+    function addTask() {
+      const text = taskInput.value.trim();
+      const time = taskTime.value;
+      if (!text || !time) {
+        alert("Please enter task and time.");
+        return;
+      }
+      const tasks = getTasks();
+      tasks.push({ text, time, completed: false });
+      saveTasks(tasks);
+      taskInput.value = "";
+      taskTime.value = "";
+      renderTasks();
+    }
+
+    function renderTasks() {
+      const tasks = getTasks();
+      taskList.innerHTML = "";
+      let completed = 0;
+
+      tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+        if (task.completed) li.classList.add("completed");
+
+        const top = document.createElement("div");
+        top.className = "task-top";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+        checkbox.onchange = () => toggleComplete(index);
+
+        const text = document.createElement("span");
+        text.className = "task-text";
+        if (task.completed) text.classList.add("completed");
+        text.textContent = task.text;
+
+        top.appendChild(checkbox);
+        top.appendChild(text);
+
+        const time = document.createElement("div");
+        time.className = "task-time";
+        time.textContent = "⏰ " + new Date(task.time).toLocaleString();
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const editBtn = document.createElement("button");
+        editBtn.textContent = "Edit";
+        editBtn.onclick = () => editTask(index);
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.onclick = () => deleteTask(index);
+
+        actions.appendChild(editBtn);
+        actions.appendChild(deleteBtn);
+
+        li.appendChild(top);
+        li.appendChild(time);
+        li.appendChild(actions);
+        taskList.appendChild(li);
+
+        if (task.completed) completed++;
+      });
+
+      counter.textContent = `Completed: ${completed} | Uncompleted: ${tasks.length - completed}`;
+    }
+
+    function toggleComplete(index) {
+      const tasks = getTasks();
+      tasks[index].completed = !tasks[index].completed;
+      saveTasks(tasks);
+      renderTasks();
+    }
+
+    function deleteTask(index) {
+      const tasks = getTasks();
+      tasks.splice(index, 1);
+      saveTasks(tasks);
+      renderTasks();
+    }
+
+    function editTask(index) {
+      const tasks = getTasks();
+      const newText = prompt("Edit task:", tasks[index].text);
+      const newTime = prompt("Edit date/time (YYYY-MM-DDTHH:MM):", tasks[index].time);
+      if (newText && newTime) {
+        tasks[index].text = newText;
+        tasks[index].time = newTime;
+        saveTasks(tasks);
+        renderTasks();
+      }
+    }
+  </script>
+</body>
+</html>
